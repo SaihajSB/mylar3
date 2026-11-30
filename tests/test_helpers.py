@@ -522,6 +522,37 @@ def test_issue_exception_list_pattern(monkeypatch):
     assert sorted(helpers.issue_exception_list('Pattern')) == sorted([x[0] for x in mylar.INBUILT_ISSUE_EXCEPTIONS if x[1] == 'Pattern'])
 
 
+volume_from_title_tests = [
+    # every separator form the docstring claims
+    ('New Avengers v4', 4),
+    ('New Avengers Vol4', 4),
+    ('New Avengers Vol.4', 4),
+    ('New Avengers Vol 4', 4),
+    ('New Avengers Vol. 4', 4),
+    ('New Avengers Volume 4', 4),
+    # year-as-volume, which is how some runs are labelled
+    ('New Avengers v2013', 2013),
+    # a bare year is not a volume, so a repack labelled with its release year still matches
+    ('Saga #1-54 (2023)', None),
+    # a title stating no volume is accepted rather than guessed at
+    ('New Avengers (2015-2017)', None),
+    # a v inside a word does not mark a volume
+    ('Marvel Previews #4', None),
+    ('Hawkeye vs. Deadpool #1-4', None),
+    # no title at all
+    ('', None),
+    (None, None),
+    # volumes are bounded to four digits
+    ('Avengers v12345', None),
+]
+
+
+@pytest.mark.parametrize("title,result", volume_from_title_tests)
+@pytest.mark.unit
+def test_volume_from_title(title, result):
+    assert helpers.volume_from_title(title) == result
+
+
 # TODO: helpers.py: Untested functions (mostly needing DB / service mocks)
 # rename_param
 # ComicSort

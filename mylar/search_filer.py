@@ -828,6 +828,32 @@ class search_check(object):
                         ComicName, ComicID, pack_issuelist, IssueNumber, entry['id']
                     )
                     if issueid_info['valid'] is True:
+                        # issue_find_ids validates issue NUMBERS only, so a pack
+                        # from a different volume of the same series is accepted
+                        # whenever the numbering overlaps. The DDL pack branch
+                        # builds parsed_comic by hand with series_volume set to
+                        # None, so versionfound stays 'no' and the volume checks
+                        # above are skipped entirely for packs. Compare the two
+                        # volumes here instead, and reject only when both are
+                        # stated and they disagree.
+                        watch_volume = helpers.volume_from_title(ComicVersion)
+                        pack_volume = helpers.volume_from_title(entry['title'])
+                        if all([
+                            watch_volume is not None,
+                            pack_volume is not None,
+                            watch_volume != pack_volume,
+                        ]):
+                            logger.info(
+                                '[PACK-QUEUE] rejecting %s - the pack is volume'
+                                ' %s but the series being searched for is volume'
+                                ' %s. Skipping.'
+                                % (entry['title'], pack_volume, watch_volume)
+                            )
+                            return None
+                        logger.fdebug(
+                            '[PACK-QUEUE] volume check passed [pack: %s /'
+                            ' watchlist: %s]' % (pack_volume, watch_volume)
+                        )
                         logger.info(
                             'Issue Number %s exists within pack. Continuing.'
                             % IssueNumber

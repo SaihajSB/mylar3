@@ -2268,6 +2268,19 @@ def issue_find_ids(ComicName, ComicID, pack, IssueNumber, pack_id):
     issues['valid'] = valid
     return issues
 
+def volume_from_title(title):
+    """
+    Return the volume number stated in a series or pack title, or None if the title doesn't state one.
+    Handles v4, Vol4, Vol.4, Vol 4 and Volume 4, as well as the year-as-volume form (v2013).
+    A bare year in brackets is not a volume, so 'Saga #1-54 (2023)' returns None rather than 2023.
+    """
+    if not title:
+        return None
+    volume = re.search(r'\bv(?:ol(?:ume)?)?\.?\s*(\d{1,4})\b', str(title), re.IGNORECASE)
+    if not volume:
+        return None
+    return int(volume.group(1))
+
 def reverse_the_pack_snatch(pack_id, comicid):
     logger.info('[REVERSE UNO] Reversal of issues marked as Snatched via pack download reversing due to invalid link retrieval..')
     #logger.fdebug(mylar.PACK_ISSUEIDS_DONT_QUEUE)
